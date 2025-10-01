@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peanuts Study App | Home</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="icon" href="assets/snoopy-icon.png" type="image/png" class="favicon">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="logo">
+      <!-- Use the small CSS orb instead of image -->
+      <div class="logo-orb"></div>
+      <span>STUDYHUB</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="flashcards.html">Learn</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+ 
+  <section class="hero">
+    <div class="hero-content">
+      <h1>REDEFINE YOUR STUDY EXPERIENCE</h1>
+      <p>Minimal design, maximum focus. The future of learning starts here.</p>
+      
+      <!-- Futuristic graphic instead of image -->
+      <div class="hero-graphic"></div>
+      
+      <a href="dashboard.html" class="btn">BEGIN JOURNEY</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Made with 🧠 + ❤️ by Gloria. Not affiliated with Peanuts Worldwide LLC.</p>
+  </footer>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  
+    // ⬇️ paste YOUR values from Supabase (Project Settings → API)
+    const SUPABASE_URL = "https://rzayquyoxuezrxstutla.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6YXlxdXlveHVlenJ4c3R1dGxhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5OTkyNjgsImV4cCI6MjA3MDU3NTI2OH0.vqHFRbrFpys67mFN6b5W8G_JaO_X6TvLzBCBdgw_6as"; // must be the anon key, NOT service_role
+  
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabase = supabase; // make it available to other scripts
+  
+    // Navbar: show Login/Logout correctly
+    async function renderAuthState() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const loginLink = document.querySelector('a[href="login.html"]');
+      if (!loginLink) return;
+  
+      if (session?.user) {
+        loginLink.textContent = "Logout";
+        loginLink.onclick = async (e) => {
+          e.preventDefault();
+          await supabase.auth.signOut();
+          location.href = "home.html";
+        };
+      } else {
+        loginLink.textContent = "Login";
+        loginLink.onclick = null;
+      }
+    }
+  
+    renderAuthState();
+    supabase.auth.onAuthStateChange(renderAuthState);
+  </script>
+</body>
+</html>

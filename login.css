@@ -1,0 +1,245 @@
+/* Reset and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  background: linear-gradient(to top, #fff6fb, #fce4ec);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #333;
+}
+
+/* Navbar Styles */
+.navbar {
+  background: #ffd7e2;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #d81b60;
+}
+
+.logo img {
+  height: 40px;
+  width: auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: #d81b60;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+}
+
+/* Login Container */
+.login-container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+  z-index: 2;
+}
+
+.snoopy-img {
+  width: 100px;
+  height: auto;
+  margin-bottom: 15px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.login-container h1 {
+  color: #d81b60;
+  margin-bottom: 10px;
+  font-size: 1.8rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #ffd6e8;
+  border-radius: 25px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: #d81b60;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.login-form button {
+  background: #d81b60;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.login-form button:hover {
+  background: #ad1457;
+  transform: scale(1.05);
+}
+
+.reset-btn {
+  background: transparent;
+  color: #d81b60;
+  border: 1px solid #d81b60;
+  margin-top: 10px;
+}
+
+.reset-btn:hover {
+  background: rgba(216, 27, 96, 0.1);
+}
+
+.footer-text {
+  font-size: 0.9rem;
+  margin-top: 15px;
+  color: #777;
+}
+
+/* Background Elements */
+.stars-background, .stars {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: url('/assets/bg-stars.svg');
+  opacity: 0.07;
+  z-index: -1;
+}
+
+/* Loading Screen */
+#loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 230, 240, 0.9);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+#loading-screen img {
+  width: 150px;
+  margin-bottom: 20px;
+  animation: bounce 1.5s infinite ease-in-out;
+}
+
+.login-text {
+  font-size: 1.2rem;
+  color: #d81b60;
+  margin-bottom: 10px;
+  animation: blink 1.2s infinite;
+}
+
+.tip {
+  font-size: 0.9rem;
+  color: #7b2f49;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    padding: 10px;
+  }
+  
+  .nav-links {
+    margin-top: 10px;
+    gap: 15px;
+  }
+  
+  .login-container {
+    padding: 20px;
+  }
+  
+  .btn-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.error-message {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}

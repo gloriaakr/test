@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Quiz | Snoopy Study</title>
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .quiz-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+    
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .quiz-emoji {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+    
+    .quiz-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 25px;
+      color: #333;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .option {
+      padding: 15px 20px;
+      border: 2px solid #ffd6e8;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .option:hover {
+      background: #fff6fb;
+      border-color: #d81b60;
+    }
+    
+    .option.selected {
+      background: #ffe3ef;
+      border-color: #d81b60;
+    }
+    
+    .quiz-controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+    
+    .quiz-btn {
+      background: #d81b60;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .quiz-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .quiz-btn:hover:not(:disabled) {
+      background: #ad1457;
+      transform: scale(1.05);
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #ffd6e8;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: #d81b60;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    
+    .result-card {
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .score-emoji {
+      font-size: 5rem;
+      margin-bottom: 20px;
+    }
+    
+    .score-text {
+      font-size: 2rem;
+      color: #d81b60;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <span style="font-size: 1.5rem;">🐶</span>
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <div class="main-content">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div class="quiz-emoji">✏️🐶</div>
+        <h1>Practice Quiz Time!</h1>
+        <p>Test your knowledge with this fun quiz!</p>
+      </div>
+
+      <div id="quiz-content">
+        <!-- Quiz will be loaded here by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/scripts/auth.js"></script>
+  <script>
+    // Sample quiz data
+    const quizData = [
+      {
+        question: "What is the capital of France?",
+        options: ["London", "Berlin", "Paris", "Madrid"],
+        correct: 2
+      },
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Mars", "Jupiter", "Saturn"],
+        correct: 1
+      },
+      {
+        question: "What is 2 + 2?",
+        options: ["3", "4", "5", "6"],
+        correct: 1
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    function loadQuiz() {
+      const quizContent = document.getElementById('quiz-content');
+      
+      if (currentQuestion >= quizData.length) {
+        showResults();
+        return;
+      }
+
+      const question = quizData[currentQuestion];
+      
+      quizContent.innerHTML = `
+        <div class="quiz-card">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${(currentQuestion / quizData.length) * 100}%"></div>
+          </div>
+          
+          <div class="question">
+            <strong>Question ${currentQuestion + 1}/${quizData.length}:</strong><br>
+            ${question.question}
+          </div>
+          
+          <div class="options">
+            ${question.options.map((option, index) => `
+              <div class="option" onclick="selectOption(${index})">
+                ${option}
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="quiz-controls">
+            <button class="quiz-btn" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+              ⬅️ Previous
+            </button>
+            <button class="quiz-btn" onclick="nextQuestion()" id="next-btn">
+              ${currentQuestion === quizData.length - 1 ? 'Finish Quiz 🎯' : 'Next ➡️'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOption(optionIndex) {
+      document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+      document.querySelectorAll('.option')[optionIndex].classList.add('selected');
+      userAnswers[currentQuestion] = optionIndex;
+    }
+
+    function nextQuestion() {
+      if (userAnswers[currentQuestion] === undefined) {
+        alert('Please select an answer!');
+        return;
+      }
+      
+      if (userAnswers[currentQuestion] === quizData[currentQuestion].correct) {
+        score++;
+      }
+      
+      currentQuestion++;
+      loadQuiz();
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuiz();
+        // Reselect previous answer if exists
+        if (userAnswers[currentQuestion] !== undefined) {
+          document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+        }
+      }
+    }
+
+    function showResults() {
+      const quizContent = document.getElementById('quiz-content');
+      const percentage = Math.round((score / quizData.length) * 100);
+      
+      let emoji = '🎉';
+      if (percentage < 50) emoji = '😊';
+      if (percentage < 30) emoji = '🐶';
+      
+      quizContent.innerHTML = `
+        <div class="quiz-card result-card">
+          <div class="score-emoji">${emoji}</div>
+          <div class="score-text">${score}/${quizData.length} Correct!</div>
+          <p>You scored ${percentage}%</p>
+          <p>${getResultMessage(percentage)}</p>
+          <button class="quiz-btn" onclick="restartQuiz()" style="margin-top: 20px;">
+            🔄 Try Again
+          </button>
+        </div>
+      `;
+    }
+
+    function getResultMessage(percentage) {
+      if (percentage >= 80) return "Amazing! Snoopy is impressed! 🐶";
+      if (percentage >= 60) return "Good job! Woodstock is cheering! 🐦";
+      if (percentage >= 40) return "Not bad! Keep practicing! 📚";
+      return "Keep studying! You'll get there! 💪";
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      userAnswers = [];
+      loadQuiz();
+    }
+
+    // Initialize quiz
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.requireAuth('quiz.html');
+      loadQuiz();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Library | Snoopy Study</title>
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .library-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+    
+    .library-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .library-emoji {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+    
+    .library-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 30px 0;
+    }
+    
+    .action-btn {
+      background: #d81b60;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .action-btn:hover {
+      background: #ad1457;
+      transform: scale(1.05);
+    }
+    
+    .decks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+    
+    .deck-card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+      border-left: 5px solid #d81b60;
+    }
+    
+    .deck-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+    
+    .deck-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+    
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 15px;
+    }
+    
+    .deck-title {
+      font-size: 1.3rem;
+      color: #d81b60;
+      margin: 0;
+    }
+    
+    .deck-stats {
+      display: flex;
+      gap: 15px;
+      margin: 15px 0;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .deck-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .deck-btn {
+      padding: 8px 15px;
+      border: 2px solid #ffd6e8;
+      background: white;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.9rem;
+    }
+    
+    .deck-btn:hover {
+      border-color: #d81b60;
+      background: #fff6fb;
+    }
+    
+    .deck-btn.primary {
+      background: #d81b60;
+      color: white;
+      border-color: #d81b60;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #ffd6e8;
+      border-radius: 3px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: #d81b60;
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+    
+    .empty-emoji {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+    
+    .search-bar {
+      max-width: 400px;
+      margin: 0 auto 30px;
+      position: relative;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 12px 20px;
+      border: 2px solid #ffd6e8;
+      border-radius: 25px;
+      font-size: 1rem;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: #d81b60;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <span style="font-size: 1.5rem;">🐶</span>
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <div class="main-content">
+    <div class="library-container">
+      <div class="library-header">
+        <div class="library-emoji">📚🐶</div>
+        <h1>Your Study Library</h1>
+        <p>All your study materials in one place! 🎒</p>
+      </div>
+
+      <div class="library-actions">
+        <a href="upload.html" class="action-btn">
+          📁 Upload New Deck
+        </a>
+        <button class="action-btn" onclick="createSampleDeck()">
+          ✨ Create Sample Deck
+        </button>
+        <button class="action-btn" onclick="organizeDecks()">
+          🗂️ Organize
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="🔍 Search your decks..." id="search-input">
+      </div>
+
+      <div id="decks-container">
+        <!-- Decks will be loaded here -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-emoji">📚🐶</div>
+          <h3>No study decks yet!</h3>
+          <p>Create your first deck to get started with studying.</p>
+          <button class="action-btn" onclick="createSampleDeck()" style="margin-top: 20px;">
+            Create Sample Deck
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/scripts/auth.js"></script>
+  <script>
+    let studyDecks = JSON.parse(localStorage.getItem('snoopyStudyDecks')) || [];
+
+    function renderDecks() {
+      const decksContainer = document.getElementById('decks-container');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (studyDecks.length === 0) {
+        emptyState.style.display = 'block';
+        decksContainer.innerHTML = '';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      decksContainer.innerHTML = `
+        <div class="decks-grid">
+          ${studyDecks.map((deck, index) => `
+            <div class="deck-card">
+              <div class="deck-header">
+                <div class="deck-emoji">${deck.emoji}</div>
+                <span class="deck-progress">${deck.progress}%</span>
+              </div>
+              
+              <h3 class="deck-title">${deck.title}</h3>
+              <p>${deck.description}</p>
+              
+              <div class="progress-bar">
+                <div class="progress" style="width: ${deck.progress}%"></div>
+              </div>
+              
+              <div class="deck-stats">
+                <span>📇 ${deck.cardCount} cards</span>
+                <span>⭐ ${deck.mastery}% mastery</span>
+                <span>🕒 ${deck.lastStudied}</span>
+              </div>
+              
+              <div class="deck-actions">
+                <button class="deck-btn primary" onclick="studyDeck(${index})">
+                  Study
+                </button>
+                <button class="deck-btn" onclick="quizDeck(${index})">
+                  Quiz
+                </button>
+                <button class="deck-btn" onclick="editDeck(${index})">
+                  Edit
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function createSampleDeck() {
+      const sampleDecks = [
+        {
+          emoji: '🌍',
+          title: 'World Capitals',
+          description: 'Learn capitals of countries around the world',
+          cardCount: 15,
+          progress: 0,
+          mastery: 0,
+          lastStudied: 'Never'
+        },
+        {
+          emoji: '🧮',
+          title: 'Math Formulas',
+          description: 'Essential math formulas and equations',
+          cardCount: 12,
+          progress: 0,
+          mastery: 0,
+          lastStudied: 'Never'
+        },
+        {
+          emoji: '🔬',
+          title: 'Science Terms',
+          description: 'Key scientific concepts and definitions',
+          cardCount: 20,
+          progress: 0,
+          mastery: 0,
+          lastStudied: 'Never'
+        }
+      ];
+      
+      studyDecks = [...studyDecks, ...sampleDecks];
+      localStorage.setItem('snoopyStudyDecks', JSON.stringify(studyDecks));
+      renderDecks();
+    }
+
+    function studyDeck(index) {
+      alert(`📚 Studying: ${studyDecks[index].title}\n\nThis would open the flashcard study view!`);
+      // In real implementation, this would redirect to flashcards.html with deck ID
+    }
+
+    function quizDeck(index) {
+      alert(`✏️ Quizzing: ${studyDecks[index].title}\n\nThis would start a quiz for this deck!`);
+      // In real implementation, this would redirect to quiz.html with deck ID
+    }
+
+    function editDeck(index) {
+      alert(`✏️ Editing: ${studyDecks[index].title}\n\nThis would open the deck editor!`);
+    }
+
+    function organizeDecks() {
+      alert('🗂️ Organization features coming soon!\n\nYou\'ll be able to create folders and sort your decks.');
+    }
+
+    // Search functionality
+    document.getElementById('search-input').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      // Simple search implementation
+      console.log('Searching for:', searchTerm);
+    });
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.requireAuth('library.html');
+      renderDecks();
+    });
+  </script>
+</body>
+</html>

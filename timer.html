@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Timer | Snoopy Study</title>
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .timer-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    .timer-emoji {
+      font-size: 5rem;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+    
+    .timer-display {
+      font-size: 5rem;
+      font-weight: bold;
+      color: #d81b60;
+      margin: 30px 0;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .timer-card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .timer-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 30px 0;
+    }
+    
+    .timer-btn {
+      background: #d81b60;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.1rem;
+    }
+    
+    .timer-btn:hover {
+      background: #ad1457;
+      transform: scale(1.05);
+    }
+    
+    .timer-btn.secondary {
+      background: #ffd7e2;
+      color: #333;
+    }
+    
+    .preset-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    
+    .preset-btn {
+      background: #fff6fb;
+      border: 2px solid #ffd7e2;
+      padding: 8px 15px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .preset-btn:hover {
+      border-color: #d81b60;
+    }
+    
+    .session-stats {
+      margin-top: 30px;
+      padding: 20px;
+      background: #fff9fc;
+      border-radius: 15px;
+    }
+    
+    .progress-ring {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    .progress-bg, .progress-fill {
+      fill: none;
+      stroke-width: 10;
+      r: 90;
+      cx: 100;
+      cy: 100;
+    }
+    
+    .progress-bg {
+      stroke: #ffd6e8;
+    }
+    
+    .progress-fill {
+      stroke: #d81b60;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 1s;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .timer-active {
+      animation: pulse 2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <span style="font-size: 1.5rem;">🐶</span>
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <div class="main-content">
+    <div class="timer-container">
+      <div class="timer-emoji" id="timer-emoji">⏰🐶</div>
+      <h1>Focus Timer</h1>
+      <p>Study hard, then take a break! 🎯</p>
+      
+      <div class="timer-card">
+        <div class="progress-ring">
+          <svg width="200" height="200">
+            <circle class="progress-bg" />
+            <circle class="progress-fill" id="progress-fill" 
+                    stroke-dasharray="565.48" stroke-dashoffset="565.48"/>
+          </svg>
+          <div class="timer-display" id="timer-display">25:00</div>
+        </div>
+        
+        <div class="timer-controls">
+          <button class="timer-btn" id="start-btn">▶️ Start</button>
+          <button class="timer-btn secondary" id="pause-btn">⏸️ Pause</button>
+          <button class="timer-btn secondary" id="reset-btn">🔄 Reset</button>
+        </div>
+        
+        <div class="preset-buttons">
+          <button class="preset-btn" onclick="setTimer(25)">25 min 🎯</button>
+          <button class="preset-btn" onclick="setTimer(15)">15 min ⏱️</button>
+          <button class="preset-btn" onclick="setTimer(5)">5 min break ☕</button>
+          <button class="preset-btn" onclick="setTimer(10)">10 min break 🐶</button>
+        </div>
+        
+        <div class="session-stats">
+          <h3>Today's Progress</h3>
+          <p>🕒 Focus Sessions: <span id="sessions-count">0</span></p>
+          <p>⭐ Total Focus Time: <span id="total-time">0</span> minutes</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/scripts/auth.js"></script>
+  <script>
+    let timer;
+    let timeLeft = 25 * 60; // 25 minutes in seconds
+    let isRunning = false;
+    let totalSessions = 0;
+    let totalFocusTime = 0;
+
+    const timerDisplay = document.getElementById('timer-display');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const timerEmoji = document.getElementById('timer-emoji');
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update progress ring
+      const totalTime = isRunning ? (startBtn.textContent.includes('25') ? 25 : 15) * 60 : 25 * 60;
+      const progress = 565.48 * (1 - timeLeft / totalTime);
+      progressFill.style.strokeDashoffset = 565.48 - progress;
+    }
+
+    function setTimer(minutes) {
+      clearInterval(timer);
+      timeLeft = minutes * 60;
+      isRunning = false;
+      startBtn.textContent = '▶️ Start';
+      timerDisplay.classList.remove('timer-active');
+      timerEmoji.textContent = '⏰🐶';
+      updateDisplay();
+    }
+
+    function startTimer() {
+      if (!isRunning) {
+        isRunning = true;
+        startBtn.textContent = '⏸️ Pause';
+        timerDisplay.classList.add('timer-active');
+        timerEmoji.textContent = '📚🐶';
+        
+        timer = setInterval(() => {
+          timeLeft--;
+          updateDisplay();
+          
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            isRunning = false;
+            timerDisplay.classList.remove('timer-active');
+            timerEmoji.textContent = '🎉🐶';
+            alert('Time\'s up! Take a break! 🐶');
+            totalSessions++;
+            totalFocusTime += (startBtn.textContent.includes('25') ? 25 : 15);
+            updateStats();
+            setTimer(5); // Auto-set to break time
+          }
+        }, 1000);
+      } else {
+        pauseTimer();
+      }
+    }
+
+    function pauseTimer() {
+      clearInterval(timer);
+      isRunning = false;
+      startBtn.textContent = '▶️ Resume';
+      timerDisplay.classList.remove('timer-active');
+      timerEmoji.textContent = '⏸️🐶';
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      isRunning = false;
+      timeLeft = 25 * 60;
+      startBtn.textContent = '▶️ Start';
+      timerDisplay.classList.remove('timer-active');
+      timerEmoji.textContent = '⏰🐶';
+      updateDisplay();
+    }
+
+    function updateStats() {
+      document.getElementById('sessions-count').textContent = totalSessions;
+      document.getElementById('total-time').textContent = totalFocusTime;
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.requireAuth('timer.html');
+      updateDisplay();
+      updateStats();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+
+  
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flashcards | Snoopy Study</title>
+  <link rel="stylesheet" href="flashcards.css" />
+</head>
+<script type="module" src="auth.js"></script>
+<script type="module">
+  // Bounce to login if not authenticated
+  await window.requireAuth("flashcards.html");  // change to the page filename
+</script>
+<script type="module">
+  import "./auth.js";                            // ensure supabase + helpers are loaded
+  await window.requireAuth(location.pathname.replace(/^\//,''));  // waits for session
+</script>
+
+
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/homepage.png" alt="Snoopy Icon">
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <div class="container">
+    <h1>📚 Your Flashcard Decks</h1>
+
+    <div class="deck-grid">
+      <div class="deck-card">
+        <img src="assets/woodstock.png" alt="Deck Icon" />
+        <p>Biology - Cells</p>
+      </div>
+      <div class="deck-card">
+        <img src="assets/woodstock.png" alt="Deck Icon" />
+        <p>Physics - Kinematics</p>
+      </div>
+      <!-- Add more decks here -->
+
+      <div class="deck-card new-deck" onclick="createNewDeck()">
+        <p>➕ New Deck</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="flashcards.js"></script>
+</body>
+<script type="module" src="auth.js"></script>
+</html>
+<script>
+  function createNewDeck() {
+    // Logic to create a new deck
+    alert("New deck creation functionality is not implemented yet.");
+  }
+

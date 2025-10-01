@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Snoopy Study</title>
+  <link rel="stylesheet" href="login.css">
+  <script type="module" src="/public/scripts/auth/login.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/homepage.png" alt="Snoopy Icon" style="height:40px;">
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <div class="main-content">
+    <div class="stars-background"></div>
+
+    <div class="login-container" id="login-form">
+      <img src="assets/login.png" alt="Snoopy" class="snoopy-img">
+      <h1>Welcome Back!</h1>
+      <p>Let's get you studying, superstar 🌟</p>
+
+      <form class="login-form" id="form" onsubmit="return false;">
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="password" type="password" placeholder="Password (min 6 chars)" required>
+        <div class="btn-row">
+          <button id="btnLogin" type="button">Log in</button>
+          <button id="btnSignup" type="button">Create account</button>
+        </div>
+        <button id="btnReset" type="button" class="reset-btn">Send reset link</button>
+      </form>
+
+      <p id="loginMsg" class="footer-text"></p>
+    </div>
+
+    <div class="stars"></div>
+  </div>
+
+  <div id="loading-screen">
+    <img src="https://media.giphy.com/media/l0HU7JI8AfKABM5HO/giphy.gif" alt="Snoopy Loading" />
+    <p class="login-text">Logging you in...</p>
+    <p class="tip">📚 Tip: Review flashcards before bed!</p>
+  </div>
+</body>
+</html>

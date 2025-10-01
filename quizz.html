@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snoopy Quiz</title>
+  <link rel="stylesheet" href="quiz.css" />
+</head>
+<script type="module" src="auth.js"></script>
+
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/homepage.png" alt="Snoopy Icon">
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="upload.html">Upload</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="login.html" id="auth-link">Login</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <section id="quiz-container">
+      <div id="question-box">
+        <h2 id="question">Question goes here...</h2>
+        <ul id="choices">
+          <!-- Options will be inserted here -->
+        </ul>
+        <button id="next-btn">Next ➡️</button>
+      </div>
+
+      <div id="result-box" style="display: none">
+        <h2>Your Score: <span id="score"></span>/5</h2>
+        <button onclick="startQuiz()">Try Again 🔁</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="quiz.js"></script>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  
+    // ⬇️ paste YOUR values from Supabase (Project Settings → API)
+    const SUPABASE_URL = "https://rzayquyoxuezrxstutla.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6YXlxdXlveHVlenJ4c3R1dGxhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5OTkyNjgsImV4cCI6MjA3MDU3NTI2OH0.vqHFRbrFpys67mFN6b5W8G_JaO_X6TvLzBCBdgw_6as"; // must be the anon key, NOT service_role
+  
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabase = supabase; // make it available to other scripts
+  
+    // Navbar: show Login/Logout correctly
+    async function renderAuthState() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const loginLink = document.querySelector('a[href="login.html"]');
+      if (!loginLink) return;
+  
+      if (session?.user) {
+        loginLink.textContent = "Logout";
+        loginLink.onclick = async (e) => {
+          e.preventDefault();
+          await supabase.auth.signOut();
+          location.href = "home.html";
+        };
+      } else {
+        loginLink.textContent = "Login";
+        loginLink.onclick = null;
+      }
+    }
+  
+    renderAuthState();
+    supabase.auth.onAuthStateChange(renderAuthState);
+  </script>
+</body>
+</html>

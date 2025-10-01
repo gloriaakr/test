@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Notes | Snoopy Study</title>
+  <link rel="stylesheet" href="upload.css" />
+  <link rel="icon" href="assets/snoopy-icon.png" />
+</head>
+<script type="module">
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) location.href = "login.html";
+</script>
+
+<script>
+    document.addEventListener("mousemove", (e) => {
+      const sparkle = document.createElement("div");
+      sparkle.className = "sparkle";
+      sparkle.style.left = `${e.pageX}px`;
+      sparkle.style.top = `${e.pageY}px`;
+      document.body.appendChild(sparkle);
+  
+      setTimeout(() => sparkle.remove(), 800);
+    });
+</script>
+<script type="module">
+  import "./auth.js"; // load Supabase + helpers
+  await window.requireAuth(location.pathname.replace(/^\//,'')); // wait for session
+</script>
+
+<body>
+  <script type="module">
+    import "./auth.js"; // ensures supabase + requireAuth are loaded on this page
+    await window.requireAuth(location.pathname.replace(/^\//,''));
+  </script>
+  <!-- Nav bar (copy from home.html if needed) -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/homepage.png" alt="Snoopy Icon" />
+      <span>Peanuts Study</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="upload.html" class="active">Upload Notes</a></li>
+      <li><a href="flashcards.html">Flashcards</a></li>
+      <li><a href="quiz.html">Quiz Mode</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </header>
+
+  <section class="upload-section">
+    <h1>Upload Your Notes 📄</h1>
+    <p>Drag and drop your notes here, or click to upload!</p>
+    
+    <div class="drop-zone" id="drop-zone">
+      <img src="gifs/upload.gif" alt="Woodstock" class="upload-gif"/>
+      <p>Drop files here or click to browse</p>
+      <input type="file" id="fileInput" hidden accept=".txt,.csv,.pdf" />
+
+    </div>
+
+    <button class="upload-btn" onclick="handleUpload()">Upload</button>
+  </section>
+
+  <footer>
+    <p>✨ Powered by 🧠 + ❤️ — Not affiliated with Peanuts Worldwide LLC</p>
+  </footer>
+<!-- PDF.js (browser) — load once, before the uploader -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.worker.min.js";
+  }
+</script>
+
+<!-- Keep your original IDs, but map drop-zone -> dropZone once -->
+<script>
+  const dz = document.getElementById('drop-zone');
+  if (dz) dz.id = 'dropZone';
+</script>
+
+<!-- Use ONE uploader. Pick this one (the smart one with progress/fallback) -->
+<script type="module" src="upload-smart-noninvasive.js"></script>
+
+
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  // ⬇️ paste YOUR values from Supabase (Project Settings → API)
+  const SUPABASE_URL = "https://rzayquyoxuezrxstutla.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6YXlxdXlveHVlenJ4c3R1dGxhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5OTkyNjgsImV4cCI6MjA3MDU3NTI2OH0.vqHFRbrFpys67mFN6b5W8G_JaO_X6TvLzBCBdgw_6as"; // must be the anon key, NOT service_role
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.supabase = supabase; // make it available to other scripts
+
+  // Navbar: show Login/Logout correctly
+  async function renderAuthState() {
+    const { data: { session } } = await supabase.auth.getSession();
+    const loginLink = document.querySelector('a[href="login.html"]');
+    if (!loginLink) return;
+
+    if (session?.user) {
+      loginLink.textContent = "Logout";
+      loginLink.onclick = async (e) => {
+        e.preventDefault();
+        await supabase.auth.signOut();
+        location.href = "home.html";
+      };
+    } else {
+      loginLink.textContent = "Login";
+      loginLink.onclick = null;
+    }
+  }
+
+  renderAuthState();
+  supabase.auth.onAuthStateChange(renderAuthState);
+</script>
+
+</body>
+<script type="module" src="auth.js"></script>
+</html>
+
